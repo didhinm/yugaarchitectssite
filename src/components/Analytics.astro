@@ -41,7 +41,7 @@ const enabled = Boolean(id) && import.meta.env.PROD && !HOLDING_PAGE;
           : href.indexOf('tel:') === 0 ? 'phone'
           : href.indexOf('mailto:') === 0 ? 'email'
           : href.indexOf('instagram.com') !== -1 ? 'instagram'
-          : href.indexOf('google.com/maps') !== -1 ? 'directions'
+          : href.indexOf('google.com/maps') !== -1 || href.indexOf('maps.app.goo.gl') !== -1 ? 'directions'
           : null;
         if (method) window.gtag('event', 'contact_click', { method: method, link_url: href });
       });

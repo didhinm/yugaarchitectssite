@@ -9,7 +9,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 const home = url('/');
 
 // Header name, set as text (client decisions 11 Nov and 28 Dec 2026): monogram at the far left with the
-// name right beside it, and the subline centred under the name.
+// name right beside it, and the subline left-aligned under the name.
 ---
 
 <header class="site-header" data-header>
@@ -103,14 +103,21 @@ const home = url('/');
     height: var(--header-height-compact);
   }
 
-  /* Brand: monogram 4pt outside the page margin, then the name 10pt from it. */
+  /* Brand: monogram 4pt outside the page margin, then the name 20pt from it. */
   .brand {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 10pt;
+    gap: 20pt;
     margin-left: -4pt;
     color: var(--ink);
+  }
+
+  /* Phones and tablets: the subline sits on the same line as "India | UAE" */
+  @media (max-width: 63.99rem) {
+    .brand {
+      align-items: last baseline;
+    }
   }
 
   /* Monogram with "India | UAE" centred beneath it, as in the full logo */
@@ -147,13 +154,13 @@ const home = url('/');
     height: calc(var(--mark-height) * 0.82);
   }
 
-  /* Name block: as wide as the name, with the subline centred under it. */
+  /* Name block: as wide as the name, with the subline left-aligned under it. */
   .brand__text {
     --name-size: 1rem; /* 16px on phones */
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     font-family: var(--font-heading);
     font-size: var(--name-size);
     line-height: 1;
@@ -161,9 +168,9 @@ const home = url('/');
   }
 
   /* Bold caps, openly spaced. The space after the last letter is taken off, so the hairline ends with the
-     name and the subline centres on it. */
+     name. */
   .brand__name {
-    --name-tracking: 0.1em;
+    --name-tracking: 0.2em;
     position: relative;
     font-size: var(--name-size);
     font-weight: 700;
@@ -194,6 +201,17 @@ const home = url('/');
 
   .is-compact .brand__text {
     --name-size: 0.9375rem;
+  }
+
+  /* Narrower phones (360-375px): a smaller gap and spacing so the name and MENU fit */
+  @media (max-width: 24.25rem) {
+    .brand {
+      gap: 10pt;
+    }
+
+    .brand__name {
+      --name-tracking: 0.1em;
+    }
   }
 
   /* Smallest phones (320px): a little tighter so the name and MENU still fit */

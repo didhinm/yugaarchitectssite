@@ -96,7 +96,7 @@ Files are in `public/brand/` (transparent PNGs cropped from the master; replace 
 - 12 columns on desktop, 4 on mobile; gutter 24 px; outer margin 20 px (mobile) → 64 px (desktop).
 - Max content width 1440 px; text blocks capped at ~680 px.
 - Vertical spacing scale: 8 / 16 / 24 / 40 / 64 / 96 / 160 px.
-- Header: monogram image at the far left, sitting 4pt outside the page margin, then the name set as text 10pt to its right: **YUGA ARCHITECTS** in Jost 700 caps with 0.1em letter spacing, a hairline under it, and *Ar. Reshmi Ravindran* centred below in Jost 400. Nav right. Shrinks on scroll. On mobile, a full-screen overlay menu. *(Client decisions, 11 Nov 2026, replacing the wordmark image, and 28 Dec 2026, moving the name beside the monogram.)*
+- Header: monogram image at the far left, sitting 4pt outside the page margin, then the name set as text 20pt to its right: **YUGA ARCHITECTS** in Jost 700 caps with 0.2em letter spacing (10pt and 0.1em on narrow phones), a hairline under it, and *Ar. Reshmi Ravindran* left-aligned below in Jost 400 (on phones and tablets, on the same line as "India | UAE"). Nav right. Shrinks on scroll. On mobile, a full-screen overlay menu. *(Client decisions, 11 Nov 2026, replacing the wordmark image, and 28 Dec 2026, moving the name beside the monogram.)*
 - Footer: wordmark, tagline, address, hours, contact links, Instagram, ©.
 
 ### 3.4 Photography rules

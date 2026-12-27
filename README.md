@@ -43,7 +43,7 @@ The site launched on 11 Nov 2026 (`LAUNCHED = true` in [`site-mode.mjs`](site-mo
 - [x] Founder page bio
 - [ ] Founder portrait: drop one image into `src/assets/founder/`
 - [x] Home hero slideshow (images in `src/assets/hero/`)
-- [ ] Exact map pin for the studio (`address.geo` in `src/data/site.ts`)
+- [x] Exact map pin for the studio (`address.geo` in `src/data/site.ts`)
 - [x] Set `LAUNCHED = true` in `site-mode.mjs`
 
 ## Deploy
