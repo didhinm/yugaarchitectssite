@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
 import CTA from '../../components/CTA.astro';
-import { getPublishedProjects } from '../../lib/projects';
+import { getPublishedProjects, statusLabels } from '../../lib/projects';
 
 const projects = await getPublishedProjects();
 ---
@@ -20,15 +20,100 @@ const projects = await getPublishedProjects();
   </header>
 
   <section class="container" aria-label="All projects">
+    <div class="status-filter" role="group" aria-label="Filter projects by status" data-status-filter>
+      {
+        Object.entries(statusLabels).map(([status, label]) => (
+          <button type="button" class="status-filter__tile label" aria-pressed="false" data-status={status}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <noscript><style is:inline>.status-filter { display: none !important; }</style></noscript>
+    <p class="visually-hidden" role="status" data-filter-status></p>
+
     <div class="project-grid">
-      {projects.map((project, i) => <ProjectTile project={project} headingLevel={2} eager={i < 2} />)}
+      {
+        projects.map((project, i) => (
+          <div data-project-status={project.data.status}>
+            <ProjectTile project={project} headingLevel={2} eager={i < 2} />
+          </div>
+        ))
+      }
     </div>
   </section>
 
   <CTA />
 </BaseLayout>
 
+<script>
+  // Status filter: one tile at a time; pressing the active tile again shows every project.
+  const tiles = document.querySelectorAll<HTMLButtonElement>('[data-status-filter] [data-status]');
+  const projects = document.querySelectorAll<HTMLElement>('[data-project-status]');
+  const message = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  tiles.forEach((tile) =>
+    tile.addEventListener('click', () => {
+      const active = tile.getAttribute('aria-pressed') === 'true' ? undefined : tile.dataset.status;
+      tiles.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.status === active)));
+      let shown = 0;
+      projects.forEach((project) => {
+        project.hidden = active !== undefined && project.dataset.projectStatus !== active;
+        if (!project.hidden) shown += 1;
+      });
+      if (message) message.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
+    }),
+  );
+</script>
+
 <style>
+  .status-filter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 27rem;
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--rule);
+  }
+
+  .status-filter__tile {
+    min-height: 2.75rem;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease-out),
+      color var(--duration) var(--ease-out);
+  }
+
+  .status-filter__tile + .status-filter__tile {
+    border-left: 1px solid var(--rule);
+  }
+
+  .status-filter__tile:hover {
+    background: var(--stone);
+  }
+
+  .status-filter__tile[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Phones: tighter letter-spacing so the longest label fits its third of the screen */
+  @media (max-width: 29.99rem) {
+    .status-filter__tile {
+      letter-spacing: 0.06em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-filter__tile {
+      transition: none;
+    }
+  }
+
   .project-grid {
     display: grid;
     gap: var(--space-5);

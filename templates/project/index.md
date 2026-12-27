@@ -17,7 +17,7 @@ typeLabel: "Residential"                  # label shown above the title, e.g. "R
 location: "Town, District"                # e.g. "Panaiyur, Chennai"
 country: IN                               # IN (India) or AE (UAE)
 # year: 2025                              # optional; remove the # to show it
-status: completed                         # completed | ongoing
+status: completed                         # completed | ongoing | unbuilt; also sets the filter on the Projects page
 
 area: "2,500 sq ft"                       # optional; delete the line if unknown
 areaLabel: "Built-up area"                # or "Total area", "Site area"

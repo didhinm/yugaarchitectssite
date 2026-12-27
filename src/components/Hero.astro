@@ -6,10 +6,9 @@ import { heroWidths, heroSizes } from '../lib/hero';
 export interface Props {
   src: ImageMetadata;
   alt: string;
-  focus?: string;
 }
 
-const { src, alt, focus = '50% 50%' } = Astro.props;
+const { src, alt } = Astro.props;
 ---
 
 <div class="hero">
@@ -22,25 +21,14 @@ const { src, alt, focus = '50% 50%' } = Astro.props;
     loading="eager"
     fetchpriority="high"
     decoding="async"
-    style={`object-position: ${focus}`}
   />
 </div>
 
 <style>
-  .hero {
-    background: var(--stone);
-  }
-
+  /* The photo runs edge to edge at its own shape, so it's always shown whole */
   .hero :global(img) {
+    display: block;
     width: 100%;
-    height: min(78svh, 133vw);
-    min-height: 22rem;
-    object-fit: cover;
-  }
-
-  @media (min-width: 64rem) {
-    .hero :global(img) {
-      height: min(88svh, 60vw);
-    }
+    height: auto;
   }
 </style>

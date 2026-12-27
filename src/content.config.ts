@@ -17,7 +17,7 @@ const projects = defineCollection({
       country: z.enum(['IN', 'AE']),
       // Optional only while placeholders are in place; every real project should have one.
       year: z.number().int().min(1990).max(2100).optional(),
-      status: z.enum(['completed', 'ongoing']),
+      status: z.enum(['completed', 'ongoing', 'unbuilt']),
       area: z.string().optional(),
       /** Label for `area` in the facts panel, e.g. "Total area". */
       areaLabel: z.string().default('Built-up area'),

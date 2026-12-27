@@ -12,6 +12,7 @@ import Holding from '../components/Holding.astro';
 import Analytics from '../components/Analytics.astro';
 import { url } from '../lib/url';
 import { HOLDING_PAGE } from '../../site-mode.mjs';
+import type { Preload } from '../lib/hero';
 
 export interface Props {
   title?: string;
@@ -22,10 +23,11 @@ export interface Props {
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>[];
   /** Responsive AVIF source of the above-the-fold hero, to preload. */
-  preload?: { srcset: string; sizes: string };
+  preload?: Preload | Preload[];
 }
 
 const { preload, ...pageSeo } = Astro.props;
+const preloads = [preload ?? []].flat();
 
 // While the holding page is on, every URL renders it instead of the page content.
 const seo = HOLDING_PAGE
@@ -50,16 +52,18 @@ const seo = HOLDING_PAGE
     <link rel="manifest" href={url('/site.webmanifest')} />
     {!HOLDING_PAGE && <link rel="sitemap" href={url('/sitemap-index.xml')} />}
     {
-      !HOLDING_PAGE && preload && (
+      !HOLDING_PAGE &&
+        preloads.map((item) => (
         <link
           rel="preload"
           as="image"
           type="image/avif"
-          imagesrcset={preload.srcset}
-          imagesizes={preload.sizes}
+          imagesrcset={item.srcset}
+          imagesizes={item.sizes}
+          media={item.media}
           fetchpriority="high"
         />
-      )
+        ))
     }
     {
       !HOLDING_PAGE && (

@@ -33,7 +33,8 @@ The site launched on 11 Nov 2026 (`LAUNCHED = true` in [`site-mode.mjs`](site-mo
 
 ## Launch checklist
 
-- [x] First two projects (Talur’s, Summairi) with photos, write-ups and alt text
+- [x] Talur’s and Summairi (completed) with photos, write-ups and alt text
+- [x] Thritha and Residence at Puthenvelikkara (ongoing) and Residence at Malappuram (unbuilt) with visualisations, write-ups and alt text
 - [ ] Larger originals of the project photos (≥2400 px long edge) where available
 - [x] Web3Forms access key in `src/data/site.ts`
 - [x] Spam protection: hCaptcha tick required in the browser (hCaptcha is off in the Web3Forms dashboard by choice) + hidden spam-trap field. Turn it on in the dashboard for full server-side protection if spam appears.
