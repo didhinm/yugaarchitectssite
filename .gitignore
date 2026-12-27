@@ -21,3 +21,9 @@ Thumbs.db
 
 # local Claude Code settings
 .claude/
+
+# private notes, kept out of the repo
+docs/website-playbook.md
+
+# OneDrive downloads (zip and unpacked folder)
+/OneDrive_*
