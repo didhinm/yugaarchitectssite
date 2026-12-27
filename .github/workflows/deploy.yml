@@ -1,11 +1,11 @@
 name: Deploy to GitHub Pages
 
-# The live site deploys from release branches named `*-live-build` (first-live-build, second-live-build, …).
-# `main` is for day-to-day work and never deploys. The newest release branch is the live one;
-# older ones are kept for rollback. See docs/content-guide.md.
+# The live site deploys from `main`, but only when a release is tagged: vMAJOR.MINOR.PATCH-YYYY-MM-DD
+# (e.g. v1.2.0-2027-01-15). Plain pushes to `main` never deploy.
+# To roll back, run this workflow by hand on an older release tag. See docs/content-guide.md.
 on:
   push:
-    branches: ['*-live-build']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history, so the next step can check the tag is on main
+      - name: Check the release tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag || ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::'$GITHUB_REF_NAME' is not a release tag. Use vMAJOR.MINOR.PATCH-YYYY-MM-DD, e.g. v1.2.0-2027-01-15."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::'$GITHUB_REF_NAME' is not on main. Merge the commit into main, then tag it there."
+            exit 1
+          fi
       - name: Build with Astro
         uses: withastro/action@v6
         with:

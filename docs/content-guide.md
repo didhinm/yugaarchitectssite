@@ -6,15 +6,18 @@ How to add and update content on yugaarchitects.in without touching the design c
 
 ## 1. How publishing works
 
-| Branch | Used for | Goes live? |
-|---|---|---|
-| `main` | Day-to-day work. Commit freely. | **No** |
-| `second-live-build` | **The current live release** (published 11 Nov 2026). | **Yes.** Every push deploys to https://yugaarchitects.in in about a minute |
-| `first-live-build` | The previous release (site launch). Kept for rollback. | Only if pushed to |
+All work happens on `main`. The live site changes only when you **tag a release**.
 
-Any branch whose name ends in `-live-build` deploys when pushed. The newest one is the live release.
+| Action | Goes live? |
+|---|---|
+| Push commits to `main` | **No.** Commit freely |
+| Push a release tag, e.g. `v1.2.0-2027-01-15` | **Yes.** That version deploys to https://yugaarchitects.in in about a minute |
 
-Nothing on `main` reaches the live site until you publish it.
+**Tag names** are the version number followed by the release date: `vMAJOR.MINOR.PATCH-YYYY-MM-DD`. Raise the version from the last release:
+
+- **PATCH** (`v1.1.0` → `v1.1.1`): small fixes, such as a typo or a swapped photo
+- **MINOR** (`v1.1.1` → `v1.2.0`): new content, such as a project or a new section
+- **MAJOR** (`v1.2.0` → `v2.0.0`): a redesign
 
 **Preview locally (full site):**
 
@@ -33,28 +36,20 @@ npm run build
 
 Both must finish with no errors.
 
-**Publish small updates (into the current live branch):**
+**Publish a release:** commit your work on `main`, find the last version, then tag the new one with today's date:
 
 ```bash
-git checkout second-live-build
-git merge main
+git checkout main
 git push
-git checkout main
+git fetch --tags
+git tag --sort=-v:refname
+git tag -a v1.2.0-2027-01-15 -m "Add the Laterite House project"
+git push origin v1.2.0-2027-01-15
 ```
 
-**Publish a new release (a new branch):** for a bigger round of changes, cut the next release branch from `main`. This keeps the previous release untouched for rollback:
+Watch it under GitHub repo → **Actions** → "Deploy to GitHub Pages". If the tag name is wrong or the commit isn't on `main`, the run stops with a message and the live site stays as it was. Never move or reuse a tag; make a new one.
 
-```bash
-git checkout -b third-live-build main
-git push -u origin third-live-build
-git checkout main
-```
-
-Then use that branch for small updates until the next release.
-
-**Roll back to a previous release:** GitHub repo → **Actions** → "Deploy to GitHub Pages" → **Run workflow** → pick the older branch (e.g. `first-live-build`) → **Run workflow**. The site switches back in about a minute. Publishing to the newer branch again switches it forward.
-
-The deploy runs automatically on push: GitHub repo → **Actions** tab → "Deploy to GitHub Pages".
+**Roll back to a previous release:** GitHub repo → **Actions** → "Deploy to GitHub Pages" → **Run workflow** → open the **Tags** tab and pick the older release → **Run workflow**. The site switches back in about a minute. To go forward again, run it on the newer tag or publish a new release.
 
 > `LAUNCHED` in `site-mode.mjs` must stay `true`. Setting it to `false` and publishing brings back the "Unearthing soon" holding page on every URL.
 

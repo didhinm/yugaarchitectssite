@@ -47,16 +47,16 @@ The site launched on 11 Nov 2026 (`LAUNCHED = true` in [`site-mode.mjs`](site-mo
 
 ## Deploy
 
-The live site deploys **only from release branches named `*-live-build`** (`.github/workflows/deploy.yml`; the GitHub Pages environment allows only those). The current live release is **`second-live-build`**; `first-live-build` is the launch release, kept for rollback. Work on `main`, then publish:
+The live site deploys **from `main`, when a release is tagged** with its version and date (`.github/workflows/deploy.yml`). Plain pushes to `main` don't deploy. To publish:
 
 ```bash
-git checkout second-live-build
-git merge main
-git push
 git checkout main
+git push
+git tag -a v1.2.0-2027-01-15 -m "What changed"
+git push origin v1.2.0-2027-01-15
 ```
 
-New releases, rollback and the full workflow are in [`docs/content-guide.md`](docs/content-guide.md).
+Version numbering, rollback and the full workflow are in [`docs/content-guide.md`](docs/content-guide.md).
 
 One-time setup:
 

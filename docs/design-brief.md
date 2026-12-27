@@ -238,7 +238,7 @@ The body holds the write-up sections (`## The brief`, etc.).
 ## 7. Technical requirements
 
 - **Stack:** Astro (static output), TypeScript, plain CSS with custom properties (no CSS framework needed). Minimal client JS: menu toggle, optional lightbox, form submit.
-- **Hosting:** GitHub Pages via GitHub Actions (`withastro/action`), custom domain `yugaarchitects.in`, HTTPS enforced. `public/CNAME` contains `yugaarchitects.in`.
+- **Hosting:** GitHub Pages via GitHub Actions (`withastro/action`), deployed from `main` when a release is tagged (`vMAJOR.MINOR.PATCH-YYYY-MM-DD`), custom domain `yugaarchitects.in`, HTTPS enforced. `public/CNAME` contains `yugaarchitects.in`.
 - **Form:** Web3Forms (free plan: 250 submissions/month, hCaptcha, custom redirect). The access key is public-safe and lives in `src/data/site.ts`.
 - **SEO:** unique title and description per page; Open Graph and Twitter images (project cover); `@astrojs/sitemap`; canonical URLs; JSON-LD `ProfessionalService` with address, geo, phone and `areaServed` (India, UAE); one JSON-LD `CreativeWork` per project.
 - **Performance targets:** Lighthouse ≥ 95 on all four scores (mobile); LCP < 2.5 s on 4G; hero image preloaded; total JS < 30 KB.
