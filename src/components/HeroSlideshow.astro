@@ -1,10 +1,11 @@
 ---
 // Full-bleed hero that cross-fades through slides on a loop.
-// A slide is one image, or (on wide screens) two portrait images side by side.
+// The frame is 3:2 and photos are shown whole. On upright phones it is 3:4, filled by each photo's
+// phone cut, one photo at a time.
+// A slide is one image, or several combined to fill the frame (see src/data/hero.ts).
 // Pauses while its buttons have keyboard focus, when the tab is hidden, and via the pause button (WCAG 2.2.2).
 // With prefers-reduced-motion it does not autoplay; the buttons still step through slides.
-import { Picture } from 'astro:assets';
-import { heroWidths, heroSizes } from '../lib/hero';
+import HeroPicture from './HeroPicture.astro';
 import type { HeroSlide } from '../data/hero';
 
 export interface Props {
@@ -15,8 +16,7 @@ export interface Props {
 
 const { slides, intervalSeconds, fadeMs } = Astro.props;
 const many = slides.length > 1;
-const pairSizes = '(min-width: 64rem) 50vw, 100vw';
-const pairWidths = [480, 720, 960, 1280, 1600];
+const partWidths = [320, 480, 720, 960, 1280];
 ---
 
 <section
@@ -33,26 +33,30 @@ const pairWidths = [480, 720, 960, 1280, 1600];
         <div
           class:list={[
             'slideshow__slide',
-            { 'is-active': i === 0, 'slideshow__slide--pair': slide.images.length > 1 },
+            { 'is-active': i === 0 },
             slide.only && `only-${slide.only}`,
           ]}
           role="group"
           aria-roledescription="slide"
           data-slide
         >
-          {slide.images.map((image) => (
-            <Picture
-              src={image.src}
-              alt={image.alt}
-              formats={['avif', 'webp']}
-              widths={slide.images.length > 1 ? pairWidths : heroWidths}
-              sizes={slide.images.length > 1 ? pairSizes : heroSizes}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchpriority={i === 0 ? 'high' : 'low'}
-              decoding="async"
-              style={`--focus: ${image.focus}; --focus-m: ${image.focusMobile}`}
-            />
-          ))}
+          <div class="slideshow__photos" style={`--ratio: ${slide.ratio}`}>
+            {slide.columns.map((column) => (
+              <div class="slideshow__column" style={`flex-grow: ${column.ratio / slide.ratio}`}>
+                {column.images.map((image) => {
+                  const whole = slide.columns.length === 1 && column.images.length === 1;
+                  return (
+                    <HeroPicture
+                      image={image}
+                      widths={whole ? undefined : partWidths}
+                      sizes={whole ? undefined : `${Math.ceil((100 * column.ratio) / slide.ratio)}vw`}
+                      first={i === 0}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       ))
     }
@@ -64,7 +68,7 @@ const pairWidths = [480, 720, 960, 1280, 1600];
       many && (
         <div class="slideshow__nav">
           <p class="label slideshow__count" aria-hidden="true">
-            <span data-current>01</span> / <span data-total>{String(slides.length).padStart(2, '0')}</span>
+            <span data-current>01</span> / <span data-total>{String(slides.filter((slide) => slide.only !== 'phone').length).padStart(2, '0')}</span>
           </p>
           <button type="button" class="slideshow__btn label" data-prev aria-label="Previous image">
             Prev
@@ -84,15 +88,15 @@ const pairWidths = [480, 720, 960, 1280, 1600];
 <style>
   .slideshow__track {
     position: relative;
-    background: var(--stone);
-    height: min(78svh, 133vw);
-    min-height: 22rem;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
+    container-type: size;
   }
 
   .slideshow__slide {
     position: absolute;
     inset: 0;
+    background: var(--paper);
     opacity: 0;
     transition: opacity var(--fade) ease-in-out;
   }
@@ -101,49 +105,61 @@ const pairWidths = [480, 720, 960, 1280, 1600];
     opacity: 1;
   }
 
-  .slideshow__slide :global(picture) {
-    display: block;
-    width: 100%;
-    height: 100%;
+  /* As wide as the frame allows with every photo whole; sits right under the header */
+  .slideshow__photos {
+    display: flex;
+    gap: var(--photo-gap);
+    width: min(100cqw, 100cqh * var(--ratio));
+    aspect-ratio: var(--ratio);
+    margin-inline: auto;
+    --photo-gap: clamp(3px, 0.4vw, 6px);
+  }
+
+  .slideshow__column {
+    flex-basis: 0;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--photo-gap);
   }
 
-  .slideshow__slide :global(img) {
+  .slideshow__column :global(img) {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--focus-m, var(--focus, 50% 50%));
+    height: auto;
   }
 
-  /* Phones and tablets: portrait pairs are replaced by their single slides */
-  .only-wide {
+  .only-phone {
     display: none;
   }
 
-  @media (min-width: 64rem) {
+  /* Upright phones: a tall 3:4 frame, filled edge to edge. Same query as phoneMedia in src/lib/hero.ts. */
+  @media (max-width: 40rem) and (orientation: portrait) {
     .slideshow__track {
-      height: min(88svh, 60vw);
+      aspect-ratio: 3 / 4;
     }
 
     .only-wide {
-      display: block;
-    }
-
-    .only-narrow {
       display: none;
     }
 
-    .slideshow__slide :global(img) {
-      object-position: var(--focus, 50% 50%);
+    .only-phone {
+      display: block;
     }
 
-    .slideshow__slide--pair.only-wide {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
-      gap: 6px;
-      background: var(--paper);
+    .slideshow__photos {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .slideshow__column :global(picture) {
+      height: 100%;
+    }
+
+    .slideshow__column :global(img) {
+      height: 100%;
+      object-fit: cover;
     }
   }
 
@@ -208,31 +224,26 @@ const pairWidths = [480, 720, 960, 1280, 1600];
     let userPaused = reduced; // no autoplay under reduced motion
     let focusPaused = false;
 
-    const loadImages = (slide?: HTMLElement) =>
-      slide?.querySelectorAll('img').forEach((img) => img.setAttribute('loading', 'eager'));
+    const loadImages = (slide: HTMLElement) =>
+      slide.querySelectorAll('img').forEach((img) => img.setAttribute('loading', 'eager'));
 
     const show = (i: number) => {
-      slides[index]?.classList.remove('is-active');
-      slides[index]?.setAttribute('aria-hidden', 'true');
       index = (i + slides.length) % slides.length;
-      const slide = slides[index];
-      loadImages(slide);
-      slide.classList.add('is-active');
-      slide.removeAttribute('aria-hidden');
+      loadImages(slides[index]);
+      all.forEach((slide) => {
+        slide.classList.toggle('is-active', slide === slides[index]);
+        if (slide === slides[index]) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
       if (current) current.textContent = pad(index + 1);
       loadImages(slides[(index + 1) % slides.length]); // warm up the next one
     };
 
-    // Work out which slides apply at this screen width (pairs vs singles)
+    // Combined slides split into single photos on upright phones, so work out which slides apply
     const rebuild = () => {
-      all.forEach((s) => {
-        s.classList.remove('is-active');
-        s.setAttribute('aria-hidden', 'true');
-      });
-      slides = all.filter((s) => getComputedStyle(s).display !== 'none');
-      slides.forEach((s, i) => s.setAttribute('aria-label', `${i + 1} of ${slides.length}`));
+      slides = all.filter((slide) => getComputedStyle(slide).display !== 'none');
+      slides.forEach((slide, i) => slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`));
       if (total) total.textContent = pad(slides.length);
-      index = 0;
       show(0);
     };
 
@@ -243,7 +254,7 @@ const pairWidths = [480, 720, 960, 1280, 1600];
 
     const start = () => {
       stop();
-      if (userPaused || focusPaused || document.hidden || slides.length < 2) return;
+      if (userPaused || focusPaused || document.hidden) return;
       timer = window.setInterval(() => show(index + 1), interval);
     };
 
@@ -277,7 +288,8 @@ const pairWidths = [480, 720, 960, 1280, 1600];
       }
     });
     document.addEventListener('visibilitychange', start);
-    window.matchMedia('(min-width: 64rem)').addEventListener('change', () => {
+
+    window.matchMedia('(max-width: 40rem) and (orientation: portrait)').addEventListener('change', () => {
       rebuild();
       start();
     });

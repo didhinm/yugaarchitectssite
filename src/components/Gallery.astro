@@ -32,13 +32,20 @@ const widthsFor = {
   pair: [480, 720, 960, 1280],
 } as const;
 
+/** Two images of (nearly) the same shape already line up side by side, so they don't need cropping. */
+const sameShape = (row: (typeof rows)[number]) => {
+  if (row.items.length !== 2) return false;
+  const [a, b] = row.items.map(({ src }) => src.width / src.height);
+  return Math.abs(a - b) / a < 0.01;
+};
+
 let index = -1;
 ---
 
 <section class="gallery" aria-label="Gallery">
   {
     rows.map((row) => (
-      <div class:list={['gallery__row', `gallery__row--${row.layout}`, row.layout !== 'full' && 'container', 'reveal']}>
+      <div class:list={['gallery__row', `gallery__row--${row.layout}`, row.layout !== 'full' && 'container', { 'gallery__row--matched': sameShape(row) }, 'reveal']}>
         {row.items.map((item) => {
           index += 1;
           // A portrait image on its own row is shown narrower so it doesn't run taller than the screen
@@ -126,8 +133,8 @@ let index = -1;
       align-items: start;
     }
 
-    /* Side-by-side images share one shape so their edges line up */
-    .gallery__row--pair:not(:has(> :only-child)) .gallery__item :global(img) {
+    /* Side-by-side images of different shapes are cropped to one shape so their edges line up */
+    .gallery__row--pair:not(.gallery__row--matched, :has(> :only-child)) .gallery__item :global(img) {
       aspect-ratio: 4 / 5;
       object-fit: cover;
     }

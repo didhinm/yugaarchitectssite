@@ -9,7 +9,7 @@ Live at **https://yugaarchitects.in**.
 - Astro (static output, `output: 'static'`), TypeScript (strict)
 - Plain CSS with custom properties in `src/styles/`. No Tailwind or CSS frameworks.
 - Fonts self-hosted via Fontsource (`@fontsource-variable/jost` for headings and labels, `@fontsource-variable/instrument-sans` for body). Headings use light weights (300–400); the logo is the only heavy element. No serif. Never load Google Fonts from a CDN.
-- Logo files in `public/brand/` (see brief §3.2a). Never redraw the monogram or the full logo; use the image files. Exception (client decision, 11 Nov 2026): the site header shows the monogram image followed by the name set as text, "YUGA ARCHITECTS" in bold Jost caps at standard letter spacing, a hairline, and "Ar. Reshmi Ravindran" below, both centred in the space between the monogram and the nav (`src/components/Header.astro`).
+- Logo files in `public/brand/` (see brief §3.2a). Never redraw the monogram or the full logo; use the image files. Exception (client decisions, 11 Nov and 28 Dec 2026): the site header shows the monogram image followed by the name set as text, "YUGA ARCHITECTS" in bold Jost caps with 0.2em letter spacing, 20pt to the right of the monogram, a hairline, and "Ar. Reshmi Ravindran" left-aligned below the name (`src/components/Header.astro`).
 - Images via `astro:assets` (`<Picture>` with `formats={['avif','webp']}`)
 - `@astrojs/sitemap`
 - Contact form: Web3Forms (`https://api.web3forms.com/submit`), access key in `src/data/site.ts`

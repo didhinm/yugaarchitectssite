@@ -5,7 +5,7 @@ import HeroSlideshow from '../components/HeroSlideshow.astro';
 import ProjectTile from '../components/ProjectTile.astro';
 import CTA from '../components/CTA.astro';
 import { getPublishedProjects, type Project } from '../lib/projects';
-import { heroPreload } from '../lib/hero';
+import { slideshowPreload } from '../lib/hero';
 import { Picture } from 'astro:assets';
 import { site, services, founderPublished } from '../data/site';
 import { founder, founderPortrait } from '../data/founder';
@@ -16,13 +16,14 @@ const projects = await getPublishedProjects();
 // Hero slideshow from src/assets/hero/. Until images are added there, fall back to the first project's cover.
 const heroImages: HeroImage[] = getHeroImages();
 if (!heroImages.length && projects[0]) {
-  const { cover, coverAlt, coverFocus } = projects[0].data;
-  heroImages.push({ src: cover, alt: coverAlt, focus: coverFocus, focusMobile: coverFocus, file: projects[0].id, portrait: false });
+  const { cover, coverAlt } = projects[0].data;
+  heroImages.push({ src: cover, alt: coverAlt, file: projects[0].id, portrait: false });
 }
 const slides = toSlides(heroImages);
 // Preload the first slide's image when it's a single full-width image (the LCP element).
-const first = slides[0]?.images.length === 1 ? slides[0].images[0] : undefined;
-const preload = first ? await heroPreload(first.src) : undefined;
+const firstImages = slides[0]?.columns.flatMap((column) => column.images) ?? [];
+const first = firstImages.length === 1 ? firstImages[0] : undefined;
+const preload = first ? await slideshowPreload(first.src, first.phone) : undefined;
 
 // Alternate full-width and 2-up rows; a lone item at the end goes full width.
 const rows: { size: 'full' | 'half'; items: Project[] }[] = [];
@@ -42,17 +43,19 @@ for (let i = 0; i < projects.length; ) {
 <BaseLayout preload={preload} image={heroImages[0]?.src} imageAlt={heroImages[0]?.alt}>
   <h1 class="visually-hidden">{site.name}: architecture and interiors studio, Palakkad, Kerala</h1>
 
-  {
-    slides.length > 0 && (
-      <HeroSlideshow slides={slides} intervalSeconds={heroSettings.intervalSeconds} fadeMs={heroSettings.fadeMs} />
-    )
-  }
+  <div class="first-screen">
+    {
+      slides.length > 0 && (
+        <HeroSlideshow slides={slides} intervalSeconds={heroSettings.intervalSeconds} fadeMs={heroSettings.fadeMs} />
+      )
+    }
 
-  <section class="section motto" aria-label="Our motto">
-    <div class="container">
-      <p class="motto__text">“{site.tagline}”</p>
-    </div>
-  </section>
+    <section class="section motto" aria-label="Our motto">
+      <div class="container">
+        <p class="motto__text">“{site.tagline}”</p>
+      </div>
+    </section>
+  </div>
 
   <section class="section intro" aria-label="About the studio">
     <div class="container grid">
@@ -138,6 +141,27 @@ for (let i = 0; i < projects.length; ) {
   /* The tagline as the studio's motto: centred, large and lightly tracked, under a short hairline */
   .motto {
     padding-bottom: var(--section-gap);
+  }
+
+  /* One shared gap between the motto and the intro, as between any two white sections */
+  .first-screen + .section {
+    padding-top: 0;
+  }
+
+  /* Upright phones: the first screen holds only the slideshow and the motto, centred in the space below it */
+  @media (max-width: 40rem) and (orientation: portrait) {
+    .first-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100svh - var(--header-height));
+    }
+
+    .motto {
+      flex: 1;
+      display: grid;
+      align-items: center;
+      padding-block: var(--space-4);
+    }
   }
 
   .motto__text {

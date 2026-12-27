@@ -44,10 +44,10 @@ export const address = {
   postalCode: '678001',
   country: 'India',
   countryCode: 'IN',
-  // Approximate centre of Palakkad town; refine when the exact pin is confirmed.
-  geo: { latitude: 10.7867, longitude: 76.6548 },
-  mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=20%2F160%2C+Edayar+Street+3%2C+Palakkad%2C+Kerala+678001',
+  // Pin from the studio's Google Maps listing (28 Dec 2026).
+  geo: { latitude: 10.7768218, longitude: 76.6675144 },
+  /** The studio's own Google Maps listing */
+  mapsHref: 'https://maps.app.goo.gl/gqth7V5mRPJY9ZBD8',
 } as const;
 
 export const hours = {

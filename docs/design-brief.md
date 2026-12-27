@@ -96,7 +96,7 @@ Files are in `public/brand/` (transparent PNGs cropped from the master; replace 
 - 12 columns on desktop, 4 on mobile; gutter 24 px; outer margin 20 px (mobile) → 64 px (desktop).
 - Max content width 1440 px; text blocks capped at ~680 px.
 - Vertical spacing scale: 8 / 16 / 24 / 40 / 64 / 96 / 160 px.
-- Header: monogram image at the far left, then the name set as text and **centred** in the free space between the monogram and the nav (MENU on mobile): **YUGA ARCHITECTS** in Jost 700 caps at standard letter spacing, a hairline under it, and *Ar. Reshmi Ravindran* centred below in Jost 400. Nav right. Shrinks on scroll. On mobile, a full-screen overlay menu. *(Client decision, 11 Nov 2026; previously the wordmark image.)*
+- Header: monogram image at the far left, sitting 4pt outside the page margin, then the name set as text 20pt to its right: **YUGA ARCHITECTS** in Jost 700 caps with 0.2em letter spacing (10pt and 0.1em on narrow phones), a hairline under it, and *Ar. Reshmi Ravindran* left-aligned below in Jost 400 (on phones and tablets, on the same line as "India | UAE"). Nav right. Shrinks on scroll. On mobile, a full-screen overlay menu. *(Client decisions, 11 Nov 2026, replacing the wordmark image, and 28 Dec 2026, moving the name beside the monogram.)*
 - Footer: wordmark, tagline, address, hours, contact links, Instagram, ©.
 
 ### 3.4 Photography rules
@@ -132,7 +132,7 @@ Files are in `public/brand/` (transparent PNGs cropped from the master; replace 
 ## 5. Page specifications
 
 ### 5.1 Home `/`
-1. **Hero:** a full-bleed slideshow of hero photographs that cross-fades to the next image every 3 s on a loop (interval and fade length are settings in `src/data/hero.ts`). A slide counter and Prev / Pause / Next controls sit on the row beneath it. Below that, the tagline *Unearthing Your Dreams* is set as the studio's motto: centred, in quote marks, large Jost 300 with light tracking, under a short hairline. The slideshow pauses while its controls have keyboard focus and when the tab is hidden, and doesn't autoplay under `prefers-reduced-motion`. *(Changed 11 Nov 2026 at the client's request; was a single still image.)*
+1. **Hero:** a slideshow of hero photographs, edge to edge in a 3:2 frame with each photo shown whole; photos are cut to 3:2 beforehand with the logo kept in, and two upright photos can share a slide; upright phones use a tall 3:4 frame filled by a separate cut of each photo with the logo kept whole, one photo at a time (client decision, 27 Dec 2026). It cross-fades to the next image every 3 s on a loop (interval and fade length are settings in `src/data/hero.ts`). A slide counter and Prev / Pause / Next controls sit on the row beneath it. Below that, the tagline *Unearthing Your Dreams* is set as the studio's motto: centred, in quote marks, large Jost 300 with light tracking, under a short hairline. The slideshow pauses while its controls have keyboard focus and when the tab is hidden, and doesn't autoplay under `prefers-reduced-motion`. *(Changed 11 Nov 2026 at the client's request; was a single still image.)*
 2. **Intro line:** one or two sentences on who Yuga is and where they work, linking to Studio.
 3. **Selected work:** all launch projects as large tiles (alternating full-width and 2-up). Each tile shows the image, project name, type label and location.
 4. **Services strip:** the five services as a simple text list, linking to Services.
@@ -143,11 +143,12 @@ Files are in `public/brand/` (transparent PNGs cropped from the master; replace 
 - Page title plus a one-line intro.
 - Grid: 1 column on mobile, 2 on tablet and desktop (larger tiles suit 5 projects better than 3 small columns).
 - Each tile: cover image, **type label** (e.g. `RESIDENTIAL / VILLA`), project name, location and year.
-- No filters. Order is set manually (`order` field).
+- **Status filter** (client decision, 27 Dec 2026): a compact horizontal row of three text tiles above the grid, Completed · Ongoing · Unbuilt. All projects show by default; pressing a tile filters the grid and pressing it again shows everything.
+- Order is set manually (`order` field).
 
 ### 5.3 Project detail `/projects/<slug>/`
-1. Full-bleed hero image.
-2. Title, with a **facts panel**: Type · Location · Year · Status (Completed / Ongoing) · Built-up area · Scope · Photographer.
+1. Hero image, edge to edge and shown whole at every screen size.
+2. Title, with a **facts panel**: Type · Location · Year · Status (Completed / Ongoing / Unbuilt) · Built-up area · Scope · Photographer.
 3. **Write-up:** a short lead paragraph (40–60 words), then two or three short sections (e.g. *The brief*, *The response*, *Materials & light*), 250–450 words in total.
 4. **Gallery:** a sequence of full-bleed, set-in and 2-up pairs, set by the order in the content file. Optional lightbox (vanilla JS, keyboard-accessible).
 5. **Next project** link, then an enquiry CTA.
@@ -207,7 +208,7 @@ typeLabel: "Residential / Villa"   # shown on grid
 location: "Palakkad, Kerala"
 country: IN                        # IN | AE
 year: 2025
-status: completed                  # completed | ongoing
+status: completed                  # completed | ongoing | unbuilt
 area: "3,200 sq ft"                # optional
 scope: ["Architecture", "Interiors", "Landscape"]
 photographer: "Name"               # optional

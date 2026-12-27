@@ -1,5 +1,5 @@
 ---
-import type { Project } from '../lib/projects';
+import { statusLabels, type Project } from '../lib/projects';
 
 export interface Props {
   project: Project;
@@ -11,7 +11,7 @@ const facts: [string, string | undefined][] = [
   ['Type', data.typeLabel],
   ['Location', data.location],
   ['Year', data.year ? String(data.year) : undefined],
-  ['Status', data.status === 'completed' ? 'Completed' : 'Ongoing'],
+  ['Status', statusLabels[data.status]],
   [data.areaLabel, data.area],
   ['Scope', data.scope.length ? data.scope.join(', ') : undefined],
   ['Photographer', data.photographer],

@@ -8,8 +8,8 @@ const path = stripBase(Astro.url.pathname);
 const isCurrent = (href: string) => path === href || path.startsWith(href);
 const home = url('/');
 
-// Header name, set as text (client decision 11 Nov 2026): monogram at the far left, and the name and
-// subline centred on each other in the free space between the monogram and the nav.
+// Header name, set as text (client decisions 11 Nov and 28 Dec 2026): monogram at the far left with the
+// name right beside it, and the subline left-aligned under the name.
 ---
 
 <header class="site-header" data-header>
@@ -103,15 +103,21 @@ const home = url('/');
     height: var(--header-height-compact);
   }
 
-  /* Brand: monogram at the far left, then the name stretching across the free space up to the nav (or MENU). */
+  /* Brand: monogram 4pt outside the page margin, then the name 20pt from it. */
   .brand {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    margin-right: var(--space-3);
+    gap: 20pt;
+    margin-left: -4pt;
     color: var(--ink);
+  }
+
+  /* Phones and tablets: the subline sits on the same line as "India | UAE" */
+  @media (max-width: 63.99rem) {
+    .brand {
+      align-items: last baseline;
+    }
   }
 
   /* Monogram with "India | UAE" centred beneath it, as in the full logo */
@@ -148,33 +154,41 @@ const home = url('/');
     height: calc(var(--mark-height) * 0.82);
   }
 
-  /* Name block fills the space between monogram and nav; both lines are centred within it and on each other.
-     --name-shift nudges the block sideways from centre (positive = right, towards the nav); 0.25em ≈ one space, so 1.375em ≈ five and a half spaces. */
+  /* Name block: as wide as the name, with the subline left-aligned under it. */
   .brand__text {
     --name-size: 1rem; /* 16px on phones */
-    --name-shift: 1.375em;
-    flex: 1 1 auto;
-    min-width: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     font-family: var(--font-heading);
     font-size: var(--name-size);
     line-height: 1;
     white-space: nowrap;
-    transform: translateX(var(--name-shift));
   }
 
-  /* Bold caps at the font's standard letter spacing; the hairline under it matches the name's width, as in the logo. */
+  /* Bold caps, openly spaced. The space after the last letter is taken off, so the hairline ends with the
+     name. */
   .brand__name {
+    --name-tracking: 0.2em;
+    position: relative;
     font-size: var(--name-size);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: normal;
-    padding-bottom: 0.32em;
-    border-bottom: 1px solid currentColor;
+    letter-spacing: var(--name-tracking);
+    margin-right: calc(var(--name-tracking) * -1);
+    padding-bottom: calc(0.32em + 1px);
     transition: font-size var(--duration) var(--ease-out);
+  }
+
+  .brand__name::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: var(--name-tracking);
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
   }
 
   .brand__sub {
@@ -189,11 +203,33 @@ const home = url('/');
     --name-size: 0.9375rem;
   }
 
-  @media (min-width: 64rem) {
+  /* Narrower phones (360-375px): a smaller gap and spacing so the name and MENU fit */
+  @media (max-width: 24.25rem) {
     .brand {
-      margin-right: var(--space-5);
+      gap: 10pt;
     }
 
+    .brand__name {
+      --name-tracking: 0.1em;
+    }
+  }
+
+  /* Smallest phones (320px): a little tighter so the name and MENU still fit */
+  @media (max-width: 22.25rem) {
+    .site-header__inner {
+      gap: var(--space-1);
+    }
+
+    .brand {
+      gap: 5pt;
+    }
+
+    .brand__name {
+      --name-tracking: 0.04em;
+    }
+  }
+
+  @media (min-width: 64rem) {
     .brand__text {
       --name-size: 1.75rem; /* 28px */
     }

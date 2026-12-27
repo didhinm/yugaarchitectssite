@@ -11,6 +11,13 @@ export const typeLabels = {
   renovation: 'Renovation',
 } as const;
 
+/** Project statuses, in the order the filter on the Projects page shows them. */
+export const statusLabels = {
+  completed: 'Completed',
+  ongoing: 'Ongoing',
+  unbuilt: 'Unbuilt',
+} as const;
+
 /** Published projects (no drafts), in the manual `order`. */
 export async function getPublishedProjects(): Promise<Project[]> {
   const all = await getCollection('projects', ({ data }) => !data.draft);
